@@ -51,6 +51,7 @@ function authenticationData(username) {
             port: '45900',
             password: monitorPassword,
             'color-depth': '16',
+            encodings: 'copyrect tight raw',
             'disable-copy': 'true',
             'disable-paste': 'true'
           }

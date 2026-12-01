@@ -25,4 +25,4 @@ VPS Linux com Docker Compose, systemd, Nginx, socat, OpenSSH e Node.js 22 ou sup
 - Sem autenticação, a raiz, `/guacamole/api/tokens` e `/guacamole/websocket-tunnel` devem responder 401.
 - No VPS, `ss -ltn` deve mostrar os encaminhamentos SSH em loopback e os relays apenas na ponte privada. Confira a escuta do VNC também no Windows.
 - Em outro computador, entre no portal e teste o login do Windows na sessão RDP. Para monitores, teste alternância, clique em cada tela, redimensionamento e reconexão. Em modo de monitores físicos o controle acontece na sessão de console do computador.
-- Se a captura estiver lenta, monitore consumo do guacd, latência e volume transferido. A conexão de monitores usa cor de 16 bits para reduzir o tráfego.
+- Se a captura estiver lenta, monitore consumo do guacd, latência e volume transferido. A conexão de monitores usa cor de 16 bits para reduzir o tráfego e prioriza a codificação Tight para diminuir o tempo até a primeira imagem.
