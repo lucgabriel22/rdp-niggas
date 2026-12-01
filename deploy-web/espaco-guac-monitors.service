@@ -1,0 +1,25 @@
+[Unit]
+Description=Espaco desktop relay for the Guacamole network
+After=docker.service
+Requires=docker.service
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+DynamicUser=yes
+ExecStart=/usr/bin/socat TCP4-LISTEN:45900,bind=172.29.243.1,range=172.29.243.3/32,reuseaddr,fork,max-children=3 TCP4:127.0.0.1:45900
+Restart=on-failure
+RestartSec=3s
+MemoryMax=16M
+TasksMax=8
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+RestrictAddressFamilies=AF_INET
+IPAddressDeny=any
+IPAddressAllow=127.0.0.1/32
+IPAddressAllow=172.29.243.3/32
+
+[Install]
+WantedBy=multi-user.target

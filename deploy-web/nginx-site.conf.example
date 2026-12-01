@@ -1,0 +1,25 @@
+server {
+    listen 80;
+    server_name acesso.example.com;
+    return 301 https://acesso.example.com$request_uri;
+}
+
+server {
+    listen 443 ssl;
+    server_name acesso.example.com;
+
+    ssl_certificate /etc/letsencrypt/live/acesso.example.com/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/acesso.example.com/privkey.pem;
+
+    auth_basic "Acesso remoto";
+    auth_basic_user_file /etc/espaco-remote/portal.htpasswd;
+
+    root /opt/espaco-remote/public;
+    index index.html;
+
+    location / {
+        try_files $uri $uri/ =404;
+    }
+
+    include /opt/espaco-remote/nginx-location.conf;
+}

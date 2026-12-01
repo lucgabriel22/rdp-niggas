@@ -1,0 +1,7 @@
+{
+  "guacamoleVersion": "1.6.0",
+  "name": "Seleção de monitores",
+  "namespace": "espaco-monitors",
+  "js": ["monitors.js"],
+  "css": ["monitors.css"]
+}

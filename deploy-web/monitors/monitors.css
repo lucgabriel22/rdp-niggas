@@ -1,0 +1,33 @@
+.espaco-monitor-bar {
+    position: fixed;
+    z-index: 2;
+    top: 8px;
+    right: 8px;
+    padding: 6px 8px;
+    border-radius: 6px;
+    background: #152135;
+    color: white;
+    font: 14px system-ui, sans-serif;
+}
+.espaco-monitor-bar select {
+    margin-left: 6px;
+    color: #152135;
+    background: white;
+}
+.espaco-monitor-crop {
+    overflow: hidden !important;
+}
+.espaco-monitor-crop > .displayOuter,
+.espaco-monitor-crop .displayMiddle {
+    display: block;
+    position: static;
+    width: 100%;
+    height: 100%;
+}
+.espaco-monitor-crop .display {
+    position: absolute;
+    left: var(--espaco-monitor-left);
+    top: var(--espaco-monitor-top);
+    margin: 0;
+    clip-path: inset(var(--espaco-monitor-clip));
+}

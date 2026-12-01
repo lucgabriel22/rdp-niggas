@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Acesso Remoto</title>
+  <style>
+    :root { color-scheme: dark; font: 16px/1.55 'Segoe UI', system-ui, sans-serif; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #0c1422; color: #f1f5ff; }
+    header { background: #152135; border-bottom: 1px solid #2a3b57; }
+    header div { max-width: 1000px; margin: auto; padding: 12px 28px; display: flex; gap: 16px; justify-content: space-between; align-items: center; }
+    header strong { font-size: 18px; }
+    main { max-width: 1000px; margin: auto; padding: 44px 28px; }
+    h1 { margin: 0; font-size: clamp(30px, 5vw, 45px); line-height: 1.15; letter-spacing: -.025em; }
+    h2 { margin: 0; font-size: 22px; }
+    p { margin: 7px 0 16px; color: #b5c5dd; }
+    .cards { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 28px; }
+    section { background: #152135; border: 1px solid #2a3b57; border-radius: 9px; padding: 23px; }
+    label { display: block; margin-bottom: 4px; }
+    form { margin: 0; }
+    input, button { font: inherit; }
+    input { width: 100%; background: #0c1422; border: 1px solid #4a6085; color: inherit; border-radius: 6px; padding: 8px 10px; }
+    input::placeholder { color: #94a8c3; opacity: 1; }
+    button, a.action { background: #274392; border: 1px solid #526dc7; border-radius: 6px; color: #fff; padding: 8px 14px; cursor: pointer; }
+    button:hover, a.action:hover { background: #3357b8; }
+    button.secondary { background: #22334e; border-color: #4a6085; }
+    button.secondary:hover { background: #2d4263; }
+    a.action { text-decoration: none; }
+    :focus-visible { outline: 2px solid #a3bcff; outline-offset: 3px; }
+    form button { margin-top: 12px; }
+    a { color: #a3bcff; }
+    .helper { margin: 14px 0 0; font-size: 14px; }
+    .status { margin: 7px 0 0; font-size: 14px; }
+    .status:empty { display: none; }
+    .privacy-view:not([hidden]) { display: grid; min-height: 100vh; place-items: center; }
+    .privacy-card { max-width: 520px; padding: clamp(22px, 5vw, 38px); }
+    .privacy-card h1 { font-size: clamp(27px, 5vw, 37px); }
+    .privacy-card p { margin-block: 12px 20px; }
+    .privacy-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+    @media (max-width: 680px) {
+      .cards { grid-template-columns: 1fr; }
+      main { padding: 32px 16px; }
+      header div { padding-inline: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <div id="dashboard">
+  <header><div>
+    <strong>Acesso Remoto</strong>
+    <button id="reputationShortcut" type="button" aria-keyshortcuts="F2">Privacidade · F2</button>
+  </div></header>
+  <main>
+    <h1>Área de trabalho remota</h1>
+    <p>Conecte-se com o cliente da Microsoft e a conta do Windows do PC remoto.</p>
+    <div class="cards">
+      <section aria-labelledby="connectionTitle">
+        <h2 id="connectionTitle">Conectar a outro PC</h2>
+        <p>Use o IP ou nome na rede local. Pela internet, conecte os dois PCs ao Tailscale e use o IP Tailscale do PC remoto.</p>
+        <form id="connectionForm">
+          <label for="target">Endereço do computador</label>
+          <input id="target" type="text" maxlength="260" placeholder="Nome ou IP do computador" autocomplete="off" spellcheck="false" required>
+          <button type="submit">Gerar conexão RDP</button>
+          <button type="button" class="secondary" id="copyTarget">Copiar endereço</button>
+          <p id="connectionStatus" class="status" role="status"></p>
+        </form>
+        <p class="helper">Abra o arquivo baixado ou cole o endereço em <strong>Conexão de Área de Trabalho Remota</strong>, no menu Iniciar. A sessão abre em outra janela. O F2 alterna a tela deste painel quando ele está em foco. <a href="https://tailscale.com/docs/solutions/access-remote-desktops-using-windows-rdp" target="_blank" rel="noopener">Conectar pela internet com Tailscale</a>.</p>
+      </section>
+      <section aria-labelledby="reputationTitle">
+        <h2 id="reputationTitle">Reputação de IP</h2>
+        <p>Consulte um IP ou deixe o campo vazio para buscar endereços sinalizados no VirusTotal Intelligence.</p>
+        <form id="reputationForm">
+          <label for="indicator">IP opcional</label>
+          <input id="indicator" type="text" maxlength="45" placeholder="IPv4 ou IPv6" autocomplete="off" spellcheck="false">
+          <button type="submit">Consultar no VirusTotal</button>
+          <p id="reputationStatus" class="status" role="status"></p>
+        </form>
+        <p class="helper">A busca avançada pode exigir uma conta com acesso ao Intelligence.</p>
+      </section>
+    </div>
+  </main>
+  </div>
+  <main id="privacyView" class="privacy-view" hidden>
+    <section class="privacy-card" aria-labelledby="privacyTitle">
+      <h1 id="privacyTitle">Tela de privacidade</h1>
+      <p id="privacyHint">A consulta oficial de reputação de IP abre no VirusTotal.</p>
+      <div class="privacy-actions">
+        <a class="action" id="privacyLink" target="_blank" rel="noopener noreferrer"></a>
+        <button class="secondary" id="resume" type="button" aria-keyshortcuts="F2">Voltar · F2</button>
+      </div>
+    </section>
+  </main>
+  <script>
+    'use strict';
+
+    const target = document.getElementById('target');
+    const indicator = document.getElementById('indicator');
+    const connectionStatus = document.getElementById('connectionStatus');
+    const reputationStatus = document.getElementById('reputationStatus');
+    const dashboard = document.getElementById('dashboard');
+    const privacyView = document.getElementById('privacyView');
+    const privacyHint = document.getElementById('privacyHint');
+    const privacyLink = document.getElementById('privacyLink');
+    const reputationShortcut = document.getElementById('reputationShortcut');
+    const resume = document.getElementById('resume');
+    let previousFocus;
+    let previousScroll;
+
+    function normalizeIp(value) {
+      if (/^(?:0|[1-9]\d{0,2})(?:\.(?:0|[1-9]\d{0,2})){3}$/.test(value)
+          && value.split('.').every(part => Number(part) <= 255)) {
+        return value;
+      }
+      if (value.includes(':') && /^[\da-f:.]+$/i.test(value)) {
+        try {
+          return new URL('http://[' + value + ']/').hostname.slice(1, -1);
+        } catch (_) {
+          return '';
+        }
+      }
+      return '';
+    }
+
+    function parseTarget(value) {
+      const trimmed = value.trim();
+      const bareIp = normalizeIp(trimmed);
+      if (bareIp.includes(':')) return '[' + bareIp + ']';
+
+      const match = /^(\[[\da-f:.]+\]|[a-z0-9.-]+)(?::(\d{1,5}))?$/i.exec(trimmed);
+      if (!match) return '';
+
+      const [, host, port] = match;
+      if (port && (Number(port) < 1 || Number(port) > 65535)) return '';
+      const normalizedHost = host.startsWith('[')
+        ? normalizeIp(host.slice(1, -1))
+        : host.replace(/\.$/, '');
+      if (host.startsWith('[')) {
+        if (!normalizedHost.includes(':')) return '';
+        return '[' + normalizedHost + ']' + (port ? ':' + Number(port) : '');
+      }
+      const numericHost = /^(?:\d+|0x[\da-f]+)(?:\.(?:\d+|0x[\da-f]+))*$/i;
+      if (numericHost.test(normalizedHost) && !normalizeIp(host)) return '';
+      const dnsLabel = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/i;
+      if (normalizedHost.length > 253 || !normalizedHost.split('.').every(label => dnsLabel.test(label))) return '';
+      return host + (port ? ':' + Number(port) : '');
+    }
+
+    function rdpFile(address) {
+      const fields = [
+        'full address:s:' + address,
+        'screen mode id:i:1',
+        'desktopwidth:i:1280',
+        'desktopheight:i:800',
+        'smart sizing:i:1',
+        'session bpp:i:32',
+        'networkautodetect:i:1',
+        'bandwidthautodetect:i:1',
+        'autoreconnection enabled:i:1',
+        'enablecredsspsupport:i:1',
+        'authentication level:i:2',
+        'prompt for credentials:i:1',
+        'redirectclipboard:i:0',
+        'redirectprinters:i:0',
+        'redirectsmartcards:i:0',
+        'redirectcomports:i:0',
+        'redirectposdevices:i:0',
+        'drivestoredirect:s:',
+        'devicestoredirect:s:',
+        'usbdevicestoredirect:s:'
+      ];
+      const content = '\ufeff' + fields.join('\r\n') + '\r\n';
+      const utf16 = new DataView(new ArrayBuffer(content.length * 2));
+      for (let i = 0; i < content.length; i++) utf16.setUint16(i * 2, content.charCodeAt(i), true);
+      return new Blob([utf16], {type: 'application/x-rdp'});
+    }
+
+    function virusTotalUrl(ip) {
+      const base = 'https://www.virustotal.com/gui/';
+      const path = ip ? 'ip-address/' + ip : 'search/entity%253Aip%2520positives%253A5%252B/ips';
+      return base + path;
+    }
+
+    function openVirusTotal() {
+      const value = indicator.value.trim();
+      const ip = normalizeIp(value);
+      if (value && !ip) {
+        reputationStatus.textContent = 'Digite um IPv4 ou IPv6 válido.';
+        indicator.focus();
+        return;
+      }
+      reputationStatus.textContent = '';
+      window.open(virusTotalUrl(ip), '_blank', 'noopener,noreferrer');
+    }
+
+    function togglePrivacyView() {
+      if (privacyView.hidden) {
+        previousFocus = dashboard.contains(document.activeElement) ? document.activeElement : reputationShortcut;
+        previousScroll = window.scrollY;
+        const value = indicator.value.trim();
+        const ip = normalizeIp(value);
+        const invalidIp = value !== '' && !ip;
+        privacyLink.hidden = invalidIp;
+        if (invalidIp) {
+          privacyLink.removeAttribute('href');
+          privacyHint.textContent = 'O IP informado é inválido. Volte ao painel para corrigir ou limpar o campo.';
+        } else {
+          privacyLink.href = virusTotalUrl(ip);
+          privacyLink.textContent = ip ? 'Consultar IP no VirusTotal' : 'Buscar IPs no VirusTotal';
+          privacyHint.textContent = 'A consulta oficial de reputação de IP abre no VirusTotal.';
+        }
+        dashboard.hidden = true;
+        privacyView.hidden = false;
+        resume.focus({preventScroll: true});
+        window.scrollTo(0, 0);
+        return;
+      }
+
+      privacyView.hidden = true;
+      dashboard.hidden = false;
+      previousFocus.focus({preventScroll: true});
+      window.scrollTo(0, previousScroll);
+    }
+
+    document.getElementById('connectionForm').addEventListener('submit', event => {
+      event.preventDefault();
+      const address = parseTarget(target.value);
+      if (!address) {
+        connectionStatus.textContent = 'Informe um nome ou IP válido. A porta é opcional.';
+        target.focus();
+        return;
+      }
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(rdpFile(address));
+      link.download = 'AcessoRemoto.rdp';
+      document.body.append(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+      connectionStatus.textContent = 'Abra o arquivo AcessoRemoto.rdp nos downloads.';
+    });
+
+    document.getElementById('reputationForm').addEventListener('submit', event => {
+      event.preventDefault();
+      openVirusTotal();
+    });
+    document.getElementById('copyTarget').addEventListener('click', async () => {
+      const address = parseTarget(target.value);
+      if (!address) {
+        connectionStatus.textContent = 'Informe um nome ou IP válido. A porta é opcional.';
+        target.focus();
+        return;
+      }
+      try {
+        await navigator.clipboard.writeText(address);
+        connectionStatus.textContent = 'Endereço copiado.';
+      } catch (_) {
+        target.focus();
+        target.select();
+        connectionStatus.textContent = 'Pressione Ctrl+C para copiar o endereço selecionado.';
+      }
+    });
+    reputationShortcut.addEventListener('click', togglePrivacyView);
+    resume.addEventListener('click', togglePrivacyView);
+    document.addEventListener('keydown', event => {
+      if (event.key !== 'F2' || event.shiftKey || event.altKey || event.ctrlKey || event.metaKey) return;
+      event.preventDefault();
+      if (!event.repeat) togglePrivacyView();
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+{
+  "guacamoleVersion": "1.6.0",
+  "name": "Espaço — atalho VirusTotal",
+  "namespace": "espaco-privacy",
+  "js": [
+    "privacy.js"
+  ]
+}
