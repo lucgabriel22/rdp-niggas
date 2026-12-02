@@ -32,7 +32,7 @@ function authenticationData(username) {
           port: '43389',
           security: 'nla',
           'cert-fingerprints': 'sha256:' + certificateFingerprint,
-          'disable-audio': 'true',
+          'disable-audio': 'false',
           'enable-drive': 'false',
           'enable-printing': 'false',
           'enable-touch': 'false',
