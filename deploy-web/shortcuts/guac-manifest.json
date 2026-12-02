@@ -1,0 +1,7 @@
+{
+  "guacamoleVersion": "1.6.0",
+  "name": "Atalhos do Windows remoto",
+  "namespace": "espaco-shortcuts",
+  "js": ["shortcuts.js"],
+  "css": ["shortcuts.css"]
+}

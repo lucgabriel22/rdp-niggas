@@ -1,0 +1,18 @@
+.espaco-remote-capture {
+    position: fixed;
+    z-index: 2;
+    top: 8px;
+    left: 8px;
+    padding: 6px 10px;
+    border: 1px solid #526dc7;
+    border-radius: 6px;
+    background: #152135;
+    color: white;
+    font: 14px system-ui, sans-serif;
+    cursor: pointer;
+}
+
+.espaco-remote-capture:focus-visible {
+    outline: 2px solid #a3bcff;
+    outline-offset: 2px;
+}

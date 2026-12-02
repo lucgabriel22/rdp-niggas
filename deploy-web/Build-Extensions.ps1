@@ -6,7 +6,8 @@ New-Item -ItemType Directory -Path $output -Force | Out-Null
 
 foreach ($extension in @(
     @{ Folder = 'monitors'; Archive = 'espaco-monitors.jar' },
-    @{ Folder = 'extension'; Archive = 'espaco-privacy.jar' }
+    @{ Folder = 'extension'; Archive = 'espaco-privacy.jar' },
+    @{ Folder = 'shortcuts'; Archive = 'espaco-shortcuts.jar' }
 )) {
     $source = Join-Path $PSScriptRoot $extension.Folder
     $archive = Join-Path $output $extension.Archive
