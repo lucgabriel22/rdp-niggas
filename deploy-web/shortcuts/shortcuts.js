@@ -29,11 +29,36 @@
         if (capture()) button.blur();
     });
 
+    const rdpRoute = '#/client/' + btoa('Computador\x00c\x00json').replace(/=+$/, '');
+    const sound = document.createElement('button');
+    sound.type = 'button';
+    sound.className = 'espaco-remote-capture espaco-remote-sound';
+    sound.textContent = 'Ativar som';
+    sound.setAttribute('aria-live', 'polite');
+    sound.addEventListener('click', async () => {
+        try {
+            const audio = window.Guacamole?.AudioContextFactory?.getAudioContext();
+            if (!audio) throw new Error('Web Audio unavailable');
+            await audio.resume();
+            sound.textContent = audio.state === 'running' ? 'Som liberado no navegador' : 'Tentar ativar som';
+        } catch {
+            sound.textContent = 'Tentar ativar som';
+        }
+    });
+
     function refresh() {
-        if (getManagedClient()?.clientState?.connectionState === connected) {
+        const active = getManagedClient()?.clientState?.connectionState === connected;
+        if (active) {
             if (!button.isConnected) document.body.append(button);
         } else {
             button.remove();
+        }
+        const route = location.hash.split(/[?&]/)[0].replace(/=+$/, '');
+        if (active && route === rdpRoute) {
+            if (!sound.isConnected) document.body.append(sound);
+        } else {
+            sound.remove();
+            sound.textContent = 'Ativar som';
         }
     }
 

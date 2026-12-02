@@ -13,7 +13,7 @@ O portal usa Nginx com HTTPS e autenticação, Apache Guacamole, Docker Compose 
 
 Na sessão remota, pressione **F8** ou clique em **Capturar tela** para abrir a Ferramenta de Captura do Windows remoto. O computador de origem pode interceptar o atalho físico **Win + Shift + S**.
 
-Para ouvir o áudio do Windows no navegador, abra **Sessão RDP**. Se o navegador restringir a reprodução automática, interaja com a sessão para habilitar o som.
+Para ouvir o áudio do Windows no navegador, abra **Sessão RDP** e clique em **Ativar som**. Se a sessão continuar silenciosa, confira o volume do navegador e a saída **Áudio Remoto** nas configurações de som do Windows da sessão.
 
 ## Começar pelo Codex
 
